@@ -1,5 +1,13 @@
 # Changelog del frontend
 
+## 23/11/2026 — Visor de auditoría REP-05
+
+- Añadidas las rutas `/auditoria` y `/auditoria/:idLog` para Administración mediante el registro modular.
+- El listado conserva los filtros y la página en la URL. El detalle muestra las horas en Lima, los campos permitidos por el backend y la red IP enmascarada.
+- Chromium verificó el flujo con el backend real y PostgreSQL desechable, incluidos los permisos, la navegación por teclado y el ancho de 390 px. [Contrato de la pantalla y validación](rep-05.md).
+- Pasaron 23 pruebas focalizadas, la revisión de tipos, ESLint y la compilación. La suite completa registró 606 aprobadas y dos fallos preexistentes en Mi Cuenta y el componente de marca.
+- Reconstruido y verificado el contenedor del frontend en el stack Docker local. La actualización incluye la ruta del visor y su entrada en el menú de Administración.
+
 ## 10/11/2026 — Diálogo de confirmación de reasignación
 
 - La ventana de Cupos presenta el seudónimo del candidato, la cita de origen, la especialidad, el médico y la fecha, hora y franja antes de confirmar.

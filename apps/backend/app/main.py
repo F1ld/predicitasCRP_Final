@@ -20,6 +20,7 @@ from app.core import manejadores
 from app.core.config import get_settings
 from app.core.database import engine
 from app.core.trazabilidad import CABECERA_SOLICITUD, id_solicitud
+from app.modules.auditoria.router import router as auditoria_router
 from app.modules.auth.router import router as auth_router
 from app.modules.citas.router import router as citas_router
 from app.modules.ia.router import router as ia_router
@@ -79,6 +80,7 @@ app.include_router(intervenciones_router)
 app.include_router(lista_espera_router)
 app.include_router(reportes_router)
 app.include_router(panel_router)
+app.include_router(auditoria_router)
 
 
 @app.get("/health", tags=["sistema"])

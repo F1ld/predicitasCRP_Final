@@ -3,10 +3,65 @@ from datetime import datetime
 from copy import deepcopy
 from dataclasses import dataclass
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select, true, tuple_
 from sqlalchemy.orm import Session
 
 from app.modules.auditoria.models import AuditoriaEvento
+
+
+_COLUMNAS_LISTADO = (
+    AuditoriaEvento.id_log, AuditoriaEvento.creado_en, AuditoriaEvento.id_usuario,
+    AuditoriaEvento.modulo, AuditoriaEvento.accion, AuditoriaEvento.entidad_afectada,
+    AuditoriaEvento.id_entidad,
+)
+
+
+def _vinculo_cita(columnas, id_cita):
+    return or_(*(columna[campo].astext == str(id_cita)
+                 for columna in (columnas.datos_before, columnas.datos_after)
+                 for campo in ("id_cita", "id_cita_origen")))
+
+
+def listar_eventos(db: Session, *, inicio, fin, id_usuario, modulo, accion,
+                   entidad_afectada, id_entidad, id_cita, pagina, limite):
+    filtros = [columna == valor for columna, valor in (
+        (AuditoriaEvento.id_usuario, id_usuario), (AuditoriaEvento.modulo, modulo),
+        (AuditoriaEvento.accion, accion), (AuditoriaEvento.entidad_afectada, entidad_afectada),
+        (AuditoriaEvento.id_entidad, id_entidad),
+    ) if valor is not None]
+    if inicio is not None:
+        filtros.append(AuditoriaEvento.creado_en >= inicio)
+    if fin is not None:
+        filtros.append(AuditoriaEvento.creado_en < fin)
+    if id_cita is not None:
+        # Ofertas y cambios de estado pueden conservar el ID de la entidad y omitir el de la cita.
+        relacionados = AuditoriaEvento.__table__.alias("eventos_origen")
+        entidades = select(relacionados.c.entidad_afectada, relacionados.c.id_entidad).where(
+            relacionados.c.entidad_afectada.in_(("intervenciones", "cupos_liberados", "predicciones_ia")),
+            relacionados.c.id_entidad.is_not(None), _vinculo_cita(relacionados.c, id_cita),
+        )
+        filtros.append(or_(
+            and_(AuditoriaEvento.entidad_afectada == "citas", AuditoriaEvento.id_entidad == id_cita),
+            _vinculo_cita(AuditoriaEvento, id_cita),
+            tuple_(AuditoriaEvento.entidad_afectada, AuditoriaEvento.id_entidad).in_(entidades),
+        ))
+
+    # Mantener una sola sentencia para que el total y la página compartan snapshot.
+    total = select(func.count().label("total")).select_from(AuditoriaEvento).where(*filtros).subquery()
+    items = (select(*_COLUMNAS_LISTADO).where(*filtros)
+             .order_by(AuditoriaEvento.creado_en.desc(), AuditoriaEvento.id_log.desc())
+             .offset((pagina - 1) * limite).limit(limite).subquery())
+    consulta = (select(total.c.total, items).select_from(total.outerjoin(items, true()))
+                .order_by(items.c.creado_en.desc(), items.c.id_log.desc()))
+    filas = db.execute(consulta).mappings().all()
+    return filas[0]["total"], [fila for fila in filas if fila["id_log"] is not None]
+
+
+def detalle_evento(db: Session, id_log: int):
+    return db.execute(select(
+        *_COLUMNAS_LISTADO, AuditoriaEvento.datos_before, AuditoriaEvento.datos_after,
+        AuditoriaEvento.direccion_ip,
+    ).where(AuditoriaEvento.id_log == id_log)).mappings().one_or_none()
 
 
 @dataclass(frozen=True)

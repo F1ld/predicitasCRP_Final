@@ -1,5 +1,14 @@
 # Changelog del backend
 
+## 23/11/2026 — Consulta administrativa de auditoría REP-05
+
+- Agregados `GET /auditoria` y `GET /auditoria/{id_log}` para `ADMINISTRADOR`. El listado admite filtros combinados, fechas de Lima, trazabilidad por cita y paginación con orden estable.
+- El detalle expone solo los campos de trazabilidad autorizados, enmascara la IP e identifica por separado los datos actuales del actor. Las lecturas usan la bitácora existente y no requieren migraciones.
+- Validación en PostgreSQL 16 desechable con el rol operativo: 325 pruebas aprobadas. El ensayo de lectura se ejecutó con 50.000 eventos sintéticos.
+- Actualizado el backend del stack Docker local. La verificación confirmó disponibilidad de PostgreSQL, ambas rutas en OpenAPI y rechazo `401` para consultas sin sesión. Se conservó el volumen y no se ejecutaron migraciones ni carga inicial.
+- La exportación cifrada a PDF y Excel queda pendiente.
+- [Contrato de REP-05](rep-05.md).
+
 ## 10/11/2026 — Auditoría de exportaciones de REP-03
 
 - REP-03 y su alias registran un evento `REPORTES / EXPORT / rep-03` por cada CSV o XLSX generado correctamente. El evento conserva usuario, fecha, IP, formato y filtros solicitados.
