@@ -33,7 +33,9 @@ describe("componentes compartidos", () => {
   });
   it("muestra identidad, iconos decorativos y estado textual", () => {
     const { container } = render(<><Marca /><Icono nombre="desconocido" /><EstadoBadge estado="CONFIRMADA" /><EstadoBadge estado="FUTURO" /></>);
-    expect(screen.getByRole("img", { name: "PrediCitas CRP" })).toHaveAttribute("width", "850");
+    const marca = screen.getByRole("img", { name: "PrediCitas CRP" });
+    expect(marca).toHaveAttribute("width", "1690");
+    expect(marca).toHaveAttribute("height", "435");
     expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByText("Confirmada")).toBeInTheDocument();
     expect(screen.getByText("FUTURO")).toBeInTheDocument();
