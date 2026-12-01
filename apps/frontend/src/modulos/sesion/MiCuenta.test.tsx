@@ -29,10 +29,10 @@ async function completar(nueva = "NuevaClave123", confirmacion = nueva, actual =
 
 // M01-V05, CP-M01-10, RF-008, RNF-002/RNF-004: datos y claves solo sintéticos.
 describe("Mi cuenta y cambio de contraseña", () => {
-  it("declara ruta y menú para los tres roles del contrato", () => {
+  it("declara ruta para los tres roles del contrato fuera del menú lateral", () => {
     const roles = ["ADMINISTRADOR", "RECEPCION", "TECNICO_IA"];
     expect(rutas.find((ruta) => ruta.ruta === "/mi-cuenta")?.roles).toEqual(roles);
-    expect(menu.find((entrada) => entrada.ruta === "/mi-cuenta")?.roles).toEqual(roles);
+    expect(menu).toEqual([]);
   });
 
   it("muestra la espera mientras obtiene la cuenta", () => {

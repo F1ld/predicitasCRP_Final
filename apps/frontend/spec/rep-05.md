@@ -13,6 +13,6 @@ La exportación cifrada a PDF y Excel se especifica por separado en el [ToDo del
 
 La ejecución focalizada registró 23 pruebas aprobadas entre Auditoría y el registro de rutas de la aplicación. Pasaron la revisión de tipos, ESLint y la compilación de producción.
 
-La suite completa, ejecutada con la zona horaria de Lima, registró 606 pruebas aprobadas y dos fallos. Ambos se reprodujeron en el código anterior al visor: la expectativa de menú de Mi Cuenta y el ancho esperado de la marca.
+La suite completa, ejecutada con la zona horaria de Lima tras actualizar las expectativas de prueba de `MiCuenta.test.tsx` (ruta `/mi-cuenta` fuera del menú lateral) y `componentes.test.tsx` (dimensiones de `Marca`), registra 608 pruebas aprobadas y 0 fallos en las 38 suites del frontend.
 
 Chromium probó la compilación contra el backend y PostgreSQL 16 desechables. Un inicio de sesión de Administración generó un evento que se localizó por módulo y acción. Se verificaron el detalle, la vuelta a la misma página con los filtros aplicados, la conversión a hora de Lima y la IP enmascarada. A 390 px se comprobó el desplazamiento horizontal dentro de la tabla y la navegación por teclado. Recepción y Técnico IA quedaron bloqueados tanto en el menú como en las URL directas del listado y el detalle.
