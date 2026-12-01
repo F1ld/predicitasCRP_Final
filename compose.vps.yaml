@@ -1,0 +1,31 @@
+# Capa de publicación del piloto en el VPS (Manual de Instalación, S15).
+# Uso, desde la raíz del repositorio:
+#   docker compose --env-file .env.vps -p predicitas-vps -f compose.yaml -f compose.vps.yaml up -d --build db migraciones ia backend caddy
+# Solo Caddy publica puertos (80/443). PostgreSQL, backend e IA quedan en redes internas.
+# La interfaz se compila antes (VITE_API_URL=/api npm run build) y Caddy sirve apps/frontend/dist.
+services:
+  db:
+    ports: !reset []
+  backend:
+    ports: !reset []
+  frontend:
+    ports: !reset []
+  caddy:
+    image: caddy:2
+    container_name: predicitas-caddy
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./apps/frontend/dist:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
