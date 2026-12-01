@@ -1,0 +1,29 @@
+# Proxy inverso del piloto (Manual de Instalación y Manual Técnico, S15).
+# Caddy obtiene y renueva el certificado TLS (Let's Encrypt) y redirige HTTP a HTTPS.
+
+(cabeceras_seguridad) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Content-Security-Policy "default-src 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+}
+
+predicitas-crp.site {
+	import cabeceras_seguridad
+	encode gzip
+
+	handle_path /api/* {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
